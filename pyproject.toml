@@ -5,7 +5,7 @@ description = "Clean your Mac or Windows PC with a little Mole companion"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "wox-plugin==0.0.97",
+    "wox-plugin==0.0.102",
 ]
 
 [project.optional-dependencies]

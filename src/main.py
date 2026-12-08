@@ -3,6 +3,7 @@
 import asyncio
 import time
 from pathlib import Path
+from typing import Optional
 
 from wox_plugin import (
     ActionContext,
@@ -14,7 +15,9 @@ from wox_plugin import (
     Query,
     QueryLayout,
     QueryResponse,
+    QueryResultRestore,
     QueryType,
+    RestoreQueryResultRequest,
     Result,
     ResultAction,
     UpdatableResult,
@@ -55,8 +58,7 @@ class MolePlugin(Plugin, CleanupRunner):
             value = await self.api.get_translation(ctx, "preview_" + key)
             if value and value not in ("preview_" + key, "i18n:preview_" + key):
                 self.labels[key] = value
-        # Explicit maintenance actions do not belong in MRU. The companion scene
-        # is launcher-only; it does not expose an unattended cleanup tool.
+        # The companion scene is launcher-only; it does not expose an unattended cleanup tool.
 
     async def leave_query(self, ctx: Context) -> None:
         self.active = False
@@ -73,17 +75,25 @@ class MolePlugin(Plugin, CleanupRunner):
         self._visible = True
         self._visibility_checked = 0
         return QueryResponse(
-            results=[
-                Result(
-                    id="mole-clean",
-                    title="i18n:title_clean",
-                    icon=WoxImage.new_relative("image/app.png"),
-                    preview=self.preview(),
-                    actions=self.actions(),
-                )
-            ],
+            results=[self._clean_result()],
             layout=QueryLayout(result_preview_width_ratio=0),
         )
+
+    def _clean_result(self) -> Result:
+        return Result(
+            id="mole-clean",
+            identity_key="mole-clean",
+            title="i18n:title_clean",
+            icon=WoxImage.new_relative("image/app.png"),
+            preview=self.preview(),
+            actions=self.actions(),
+            restore=QueryResultRestore(data={"action": "clean"}),
+        )
+
+    async def restore_query_result(self, _ctx: Context, request: RestoreQueryResultRequest) -> Optional[Result]:
+        if request.data.get("action") != "clean" and request.identity_key != "mole-clean":
+            return None
+        return self._clean_result()
 
     def preview(self):
         self.scene.update(time.monotonic(), self.session.state)

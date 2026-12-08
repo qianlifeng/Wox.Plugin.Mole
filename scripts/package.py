@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def package() -> Path:
-    if importlib.metadata.version("wox-plugin") != "0.0.97":
-        raise RuntimeError("Run uv sync before packaging: wox-plugin 0.0.97 is required")
+    if importlib.metadata.version("wox-plugin") != "0.0.102":
+        raise RuntimeError("Run uv sync before packaging: wox-plugin 0.0.102 is required")
     metadata = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
     output = ROOT / "wox.plugin.mole.wox"
     build = ROOT / "build"

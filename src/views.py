@@ -4,7 +4,7 @@ import hashlib
 import json
 import time
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from wox_plugin import WoxPreview, WoxPreviewType
 from .dashboard import Session, summary
@@ -232,8 +232,5 @@ def render(session: Session, scene: HouseScene, labels: dict[str, str], assets: 
             },
         ),
     }
-    # Published SDK 0.0.97 serializes this wire value but does not yet name the
-    # enum member. WoxView is a host capability; no WebView fallback is involved.
-    return WoxPreview(
-        preview_type=cast(WoxPreviewType, "woxview"), preview_data=json.dumps(tree, ensure_ascii=False, separators=(",", ":"))
-    )
+    # WoxView is a host capability; no WebView fallback is involved.
+    return WoxPreview(preview_type=WoxPreviewType.WOXVIEW, preview_data=json.dumps(tree, ensure_ascii=False, separators=(",", ":")))

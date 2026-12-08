@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-from wox_plugin import ActionContext, Context, Query, QueryEnv, QueryType, Selection
+from wox_plugin import ActionContext, Context, Query, QueryEnv, QueryResultRestore, QueryType, RestoreQueryResultRequest, Selection
 from src.main import MolePlugin
 from src.dashboard import LABELS, Session, summary
 from src.scene import POINTS, Facing
@@ -27,6 +27,8 @@ class TestCleanup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(response.results), 1)
         row = response.results[0]
         self.assertEqual(row.id, "mole-clean")
+        self.assertEqual(row.identity_key, "mole-clean")
+        self.assertEqual(row.restore, QueryResultRestore(data={"action": "clean"}))
         self.assertEqual(row.preview.preview_type, "woxview")
         self.assertEqual(json.loads(row.preview.preview_data)["version"], 1)
         self.assertEqual(plugin.scene.location, "porch")
@@ -55,6 +57,25 @@ class TestCleanup(unittest.IsolatedAsyncioTestCase):
             gate.set()
             await task
         self.assertEqual(run.call_count, 1)
+
+    async def test_restore_query_result_reconstructs_clean_action_and_rejects_unknown(self):
+        plugin = MolePlugin()
+        restored = await plugin.restore_query_result(
+            Context.new(),
+            RestoreQueryResultRequest(identity_key="mole-clean", data={"action": "clean"}),
+        )
+        self.assertIsNotNone(restored)
+        assert restored is not None
+        self.assertEqual(restored.id, "mole-clean")
+        self.assertEqual(restored.identity_key, "mole-clean")
+        self.assertEqual(restored.restore, QueryResultRestore(data={"action": "clean"}))
+        self.assertEqual(restored.actions[0].action, plugin.start_clean)
+
+        missing = await plugin.restore_query_result(
+            Context.new(),
+            RestoreQueryResultRequest(identity_key="other", data={"action": "other"}),
+        )
+        self.assertIsNone(missing)
 
     async def test_leave_reenter_reuses_session_and_latest_context(self):
         plugin = MolePlugin()
