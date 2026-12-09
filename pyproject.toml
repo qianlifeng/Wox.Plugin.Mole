@@ -1,6 +1,6 @@
 [project]
 name = "mole"
-version = "0.1.0"
+version = "1.0.1"
 description = "Clean your Mac or Windows PC with a little Mole companion"
 readme = "README.md"
 requires-python = ">=3.10"
