@@ -8,6 +8,9 @@
     "Author": "qianlifeng",
     "Version": "1.0.3",
     "MinWoxVersion": "2.5.2",
+    "Lifecycle": {
+        "Mode": "on_demand"
+    },
     "Runtime": "python",
     "Website": "https://github.com/qianlifeng/Wox.Plugin.Mole",
     "Entry": "mole/main.py",
