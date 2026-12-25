@@ -11,7 +11,7 @@
     "Runtime": "python",
     "Website": "https://github.com/qianlifeng/Wox.Plugin.Mole",
     "Entry": "mole/main.py",
-    "Icon": "relative:image/app.png",
+    "Icon": "relative:images/app.svg",
     "SupportedOS": [
         "darwin",
         "windows"

@@ -84,7 +84,7 @@ class MolePlugin(Plugin, CleanupRunner):
             id="mole-clean",
             identity_key="mole-clean",
             title="i18n:title_clean",
-            icon=WoxImage.new_relative("image/app.png"),
+            icon=WoxImage.new_relative("images/app.svg"),
             preview=self.preview(),
             actions=self.actions(),
             restore=QueryResultRestore(data={"action": "clean"}),

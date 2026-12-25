@@ -23,6 +23,7 @@ def package() -> Path:
     try:
         with zipfile.ZipFile(staging, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.write(ROOT / "plugin.json", "plugin.json")
+            archive.write(ROOT / "images/app.svg", "images/app.svg")
             archive.writestr("__init__.py", "from .mole.main import plugin\n\n__all__ = ['plugin']\n")
             for source, destination in (
                 (ROOT / "src", "mole"),
